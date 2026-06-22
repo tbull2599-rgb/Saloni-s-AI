@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Saloni</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;600&display=swap');
+
+  :root {
+    --ink: #2c1f2e;
+    --plum: #5b3a4e;
+    --rose: #c97b84;
+    --peach: #f0b9a0;
+    --cream: #fbf3ef;
+    --gold: #d9a86c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: linear-gradient(165deg, #3a2438 0%, #5b3a4e 45%, #94576b 100%);
+    font-family: 'Karla', sans-serif;
+    color: var(--cream);
+    overflow: hidden;
+  }
+
+  .sky {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+  }
+  .glow1 { width: 320px; height: 320px; background: #e8a3a0; top: -80px; left: -60px; }
+  .glow2 { width: 260px; height: 260px; background: #d9a86c; bottom: -60px; right: -40px; opacity: 0.35; }
+
+  .stage {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 28px;
+    text-align: center;
+  }
+
+  .moon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff7ec, var(--gold) 70%);
+    box-shadow: 0 0 40px rgba(217, 168, 108, 0.55);
+    margin-bottom: 28px;
+    animation: breathe 4.5s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 2.1rem;
+    margin: 0 0 6px;
+    letter-spacing: 0.01em;
+  }
+
+  .sub {
+    font-size: 0.95rem;
+    color: #e8d2da;
+    margin: 0 0 40px;
+    font-weight: 400;
+  }
+
+  form {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  input[type="password"] {
+    width: 100%;
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(251, 243, 239, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--cream);
+    font-size: 1rem;
+    font-family: 'Karla', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  input[type="password"]::placeholder { color: rgba(251, 243, 239, 0.5); }
+  input[type="password"]:focus {
+    border-color: var(--gold);
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  button {
+    padding: 16px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, var(--rose), var(--gold));
+    color: #2c1f2e;
+    font-family: 'Karla', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+
+  .error {
+    min-height: 20px;
+    font-size: 0.85rem;
+    color: #ffb3b3;
+    margin-top: -4px;
+  }
+
+  .footer-note {
+    margin-top: 36px;
+    font-size: 0.78rem;
+    color: rgba(251, 243, 239, 0.45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .moon { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="sky">
+    <div class="glow glow1"></div>
+    <div class="glow glow2"></div>
+  </div>
+
+  <div class="stage">
+    <div class="moon"></div>
+    <h1>Hey, it's just us</h1>
+    <p class="sub">Enter your password to come in</p>
+
+    <form id="loginForm">
+      <input type="password" id="password" placeholder="Password" autocomplete="current-password" required autofocus />
+      <button type="submit" id="loginBtn">Come in</button>
+      <div class="error" id="errorMsg"></div>
+    </form>
+
+    <p class="footer-note">Just for Saloni · Private</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const loginBtn = document.getElementById('loginBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('password').value;
+      errorMsg.textContent = '';
+      loginBtn.textContent = 'Checking…';
+      loginBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          window.location.href = '/';
+        } else {
+          errorMsg.textContent = data.error || "That's not quite right — try again.";
+          loginBtn.textContent = 'Come in';
+          loginBtn.disabled = false;
+        }
+      } catch (err) {
+        errorMsg.textContent = 'Something went wrong. Check your connection.';
+        loginBtn.textContent = 'Come in';
+        loginBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+<title>Saloni</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="dot"></span>
+        <span class="name">Your bestie</span>
+      </div>
+      <button id="logoutBtn" class="icon-btn" title="Log out" aria-label="Log out">⏏</button>
+    </header>
+
+    <main id="chatLog" class="chat-log" aria-live="polite"></main>
+
+    <div class="voice-stage">
+      <button id="orbBtn" class="orb" aria-label="Hold to talk">
+        <span class="orb-core"></span>
+        <span class="orb-ring"></span>
+      </button>
+      <p id="orbHint" class="orb-hint">Tap to talk</p>
+    </div>
+
+    <form id="textForm" class="text-bar">
+      <input id="textInput" type="text" placeholder="...or type something" autocomplete="off" />
+      <button type="submit" class="send-btn" aria-label="Send">➤</button>
+    </form>
+  </div>
+
+  <audio id="player" hidden></audio>
+
+  <script src="/app.js"></script>
+</body>
+</html>
